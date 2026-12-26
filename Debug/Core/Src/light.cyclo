@@ -1,0 +1,2 @@
+../Core/Src/light.c:4:9:Light_IsBright	1
+../Core/Src/light.c:9:10:Light_ReadADC	3

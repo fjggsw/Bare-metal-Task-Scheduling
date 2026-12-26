@@ -1,0 +1,8 @@
+../Core/Src/oled.c:74:13:reg_write	32	static
+../Core/Src/oled.c:80:6:oled_write_data	32	static
+../Core/Src/oled.c:86:13:oled_set_pos	16	static
+../Core/Src/oled.c:93:6:oled_clear	16	static
+../Core/Src/oled.c:106:6:oled_init	8	static
+../Core/Src/oled.c:151:6:oled_show_char	32	static
+../Core/Src/oled.c:204:6:oled_show_string	16	static
+../Core/Src/oled.c:220:6:oled_show_values	72	static

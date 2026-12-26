@@ -1,0 +1,9 @@
+../Core/Src/task.c:30:19:task_add	2
+../Core/Src/task.c:51:19:task_run	9
+../Core/Src/task.c:79:19:oled_task	2
+../Core/Src/task.c:91:19:dht11_task	3
+../Core/Src/task.c:109:19:key_task	12
+../Core/Src/task.c:154:19:led_task	13
+../Core/Src/task.c:187:19:fire_task	1
+../Core/Src/task.c:193:19:vibration_task	2
+../Core/Src/task.c:207:6:HAL_GPIO_EXTI_Callback	7

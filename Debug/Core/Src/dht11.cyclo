@@ -1,0 +1,5 @@
+../Core/Src/dht11.c:7:19:Delay_us	4
+../Core/Src/dht11.c:34:19:Transmit_signal	7
+../Core/Src/dht11.c:70:19:Wait_response	11
+../Core/Src/dht11.c:131:19:Read_data	17
+../Core/Src/dht11.c:226:9:Decode	3
