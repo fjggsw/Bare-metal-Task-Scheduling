@@ -27,9 +27,10 @@ typedef struct
 	uint16_t last_run_time;
 	uint8_t enable;
 	uint8_t run;
+	uint16_t first_run_time;
 } task_create;
 
-HAL_StatusTypeDef task_add(HAL_StatusTypeDef (*task)(), uint16_t run_time, task_mode mode);
+HAL_StatusTypeDef task_add(HAL_StatusTypeDef (*task)(), uint16_t run_time, uint16_t last_run_time, task_mode mode);
 HAL_StatusTypeDef task_run();
 HAL_StatusTypeDef oled_task();
 HAL_StatusTypeDef key_task();

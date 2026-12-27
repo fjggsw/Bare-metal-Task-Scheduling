@@ -28,7 +28,7 @@ task_create task_list[10];
 static uint8_t task_count = 0;
 
 HAL_StatusTypeDef task_add(HAL_StatusTypeDef (*task)(), uint16_t run_time,
-		task_mode mode)
+		uint16_t first_run_time, task_mode mode)
 {
 	if (task_count < 10)
 	{
@@ -36,9 +36,10 @@ HAL_StatusTypeDef task_add(HAL_StatusTypeDef (*task)(), uint16_t run_time,
 		task_list[task_count].run_ms = run_time;
 		task_list[task_count].run_ms_ARR = run_time;
 		task_list[task_count].enable = 1;
-		task_list[task_count].last_run_time = 0;
+		task_list[task_count].last_run_time = first_run_time;
 		task_list[task_count].run = 0;
 		task_list[task_count].mode = mode;
+		task_list[task_count].first_run_time = first_run_time;
 		task_count++;
 		return HAL_OK;
 	}
