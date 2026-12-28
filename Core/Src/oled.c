@@ -1,6 +1,8 @@
 #include "i2c.h"
 #include "oled.h"
 #include "stdio.h"
+#include "dma.h"
+#include "string.h"
 
 #define OLED_ADDR                       0x78
 
@@ -28,6 +30,9 @@
 #define Pre_chargr_period_data          0xF1
 #define Deselect_level_data             0x30
 #define Charge_pump_data                0x14
+
+static uint8_t oled_show[8][128];
+static volatile uint8_t dma_busy = 0;
 
 static const uint8_t Font5x7[38][5] =
 {
@@ -77,30 +82,19 @@ static void reg_write(uint8_t cmd)
 			100);
 }
 
-void oled_write_data(uint8_t dat)
+static void oled_dma_refresh(void)
 {
-	HAL_I2C_Mem_Write(&hi2c1, OLED_ADDR, 0x40, I2C_MEMADD_SIZE_8BIT, &dat, 1,
-			100);
+	dma_busy = 1;
+	HAL_I2C_Mem_Write_DMA(&hi2c1, OLED_ADDR, 0x40, I2C_MEMADD_SIZE_8BIT,
+			(uint8_t*)oled_show, sizeof(oled_show));
 }
 
-static void oled_set_pos(uint8_t page, uint8_t x)
+HAL_StatusTypeDef oled_clear()
 {
-	reg_write(0xB0 | page);
-	reg_write(0x00 | (x & 0x0F));
-	reg_write(0x10 | (x >> 4));
-}
-
-void oled_clear(void)
-{
-	for (uint8_t page = 0; page < 8; page++)
-	{
-		oled_set_pos(page, 0);
-
-		for (uint8_t x = 0; x < 128; x++)
-		{
-			oled_write_data(0x00);
-		}
-	}
+	memset(oled_show, 0x00, sizeof(oled_show));
+	HAL_I2C_Mem_Write(&hi2c1, OLED_ADDR, 0x40, I2C_MEMADD_SIZE_8BIT,
+			(uint8_t*)oled_show, sizeof(oled_show), 100);
+	return HAL_OK;
 }
 
 void oled_init()
@@ -139,6 +133,15 @@ void oled_init()
 
 	reg_write(Display_color);
 
+	reg_write(0x20);
+	reg_write(0x00);
+	reg_write(0x21);
+	reg_write(0x00);
+	reg_write(0x7F);
+	reg_write(0x22);
+	reg_write(0x00);
+	reg_write(0x07);
+
 	oled_clear();
 
 	reg_write(Charge_pump);
@@ -154,22 +157,19 @@ void oled_show_char(uint8_t page, uint8_t x, char ch)
 	{
 		return;
 	}
-
 	if (ch >= 'a' && ch <= 'z')
 	{
 		ch = ch - 'a' + 'A';
 	}
-
 	if (ch == ' ')
 	{
-		oled_set_pos(page, x);
 		for (int i = 0; i < 6; i++)
-			oled_write_data(0x00);
+		{
+			oled_show[page][x + i] = 0;
+		}
 		return;
 	}
-
 	uint8_t index;
-
 	if (ch >= '0' && ch <= '9')
 	{
 		index = ch - '0';
@@ -190,15 +190,11 @@ void oled_show_char(uint8_t page, uint8_t x, char ch)
 	{
 		return;
 	}
-
-	oled_set_pos(page, x);
-
 	for (int i = 0; i < 5; i++)
 	{
-		oled_write_data(Font5x7[index][i]);
+		oled_show[page][x + i] = Font5x7[index][i];
 	}
-
-	oled_write_data(0x00);
+	oled_show[page][x + 5] = (0x00);
 }
 
 void oled_show_string(uint8_t page, uint8_t x, const char *str)
@@ -211,7 +207,6 @@ void oled_show_string(uint8_t page, uint8_t x, const char *str)
 			page++;
 			continue;
 		}
-
 		oled_show_char(page, x, *str++);
 		x += 6;
 	}
@@ -221,22 +216,32 @@ void oled_show_values(uint8_t temp_set, uint8_t hum_set, uint8_t temp_now,
 		uint8_t hum_now, uint8_t vibration, uint8_t fire, uint16_t light_adc,
 		uint8_t edit_select, uint8_t light_is_dark)
 {
+	if (dma_busy)
+	{
+		return;
+	}
+	memset(oled_show, 0, sizeof(oled_show));
 	char line[26];
-
 	snprintf(line, sizeof(line), "LIGHT:%4u    %s", (unsigned) light_adc,
 			light_is_dark ? "DARK" : "LIGHT");
 	oled_show_string(0, 0, line);
-
 	snprintf(line, sizeof(line), "SET T:%02uC %c   H:%02u%% %c",
 			(unsigned) temp_set, edit_select == 0 ? 'Y' : 'N',
 			(unsigned) hum_set, edit_select == 1 ? 'Y' : 'N');
 	oled_show_string(2, 0, line);
-
 	snprintf(line, sizeof(line), "NOW T:%02uC     H:%02u%%",
 			(unsigned) temp_now, (unsigned) hum_now);
 	oled_show_string(4, 0, line);
-
 	snprintf(line, sizeof(line), "FIRE:%s        VIB:%s", fire ? "Y" : "N",
 			vibration ? "Y" : "N");
 	oled_show_string(6, 0, line);
+	oled_dma_refresh();
+}
+
+void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
+{
+	if (hi2c->Instance == I2C1)
+	{
+		dma_busy = 0;
+	}
 }

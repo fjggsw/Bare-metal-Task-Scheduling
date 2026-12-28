@@ -1,1 +1,2 @@
-../Core/Src/vibration.c:3:9:Vibration_Read	16	static
+../Core/Src/vibration.c:8:9:Vibration_Read	16	static
+../Core/Src/vibration.c:13:19:vibration_work	16	static

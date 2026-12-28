@@ -15,9 +15,6 @@ char fire = 0;
 
 uint8_t phase = 0;
 
-uint32_t vibration_time = 0;
-uint8_t vibration_seen = 0;
-
 uint16_t light_adc = 0;
 
 uint8_t edit_select = 0;
@@ -193,16 +190,17 @@ HAL_StatusTypeDef fire_task()
 
 HAL_StatusTypeDef vibration_task()
 {
-	if (Vibration_Read(GPIOD, GPIO_PIN_14))
+	HAL_StatusTypeDef state = vibration_work();
+	if(state == HAL_BUSY)
 	{
-		vibration_seen = 1;
+		vibration = 1;
+		return HAL_BUSY;
 	}
 	else
 	{
-		vibration_seen = 0;
+		vibration = 0;
+		return HAL_OK;
 	}
-	vibration = vibration_seen;
-	return HAL_OK;
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)

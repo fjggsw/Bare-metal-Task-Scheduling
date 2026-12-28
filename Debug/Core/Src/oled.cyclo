@@ -1,8 +1,8 @@
-../Core/Src/oled.c:74:13:reg_write	1
-../Core/Src/oled.c:80:6:oled_write_data	1
-../Core/Src/oled.c:86:13:oled_set_pos	1
-../Core/Src/oled.c:93:6:oled_clear	3
-../Core/Src/oled.c:106:6:oled_init	1
-../Core/Src/oled.c:151:6:oled_show_char	14
-../Core/Src/oled.c:204:6:oled_show_string	4
-../Core/Src/oled.c:220:6:oled_show_values	6
+../Core/Src/oled.c:79:13:reg_write	1
+../Core/Src/oled.c:85:13:oled_dma_refresh	1
+../Core/Src/oled.c:92:19:oled_clear	1
+../Core/Src/oled.c:100:6:oled_init	1
+../Core/Src/oled.c:154:6:oled_show_char	14
+../Core/Src/oled.c:200:6:oled_show_string	4
+../Core/Src/oled.c:215:6:oled_show_values	7
+../Core/Src/oled.c:241:6:HAL_I2C_MemTxCpltCallback	2
